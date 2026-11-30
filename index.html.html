@@ -470,7 +470,6 @@ page{display:none;}
         <div id="formulaPendingNote"></div>
         <div class="ff-toolbar">
           <span class="ff-toolbar-note" id="formulaCount">Showing 1–33 of 33</span>
-          <span class="ff-toolbar-note" id="formulaRefreshStatus" style="font-weight:600;">Last refreshed: 30 Nov 2026, 23:58 (automatic, last day of the month)</span>
         </div>
         <div class="table-card">
           <table>
@@ -489,10 +488,10 @@ page{display:none;}
       </div>
     
             <div class="inner-page" id="innerpage-unalloc">
-        <p class="subpage-note">A department that exists on Department Time Split but has no allocation yet. Its row is all zero — its cost shows under "Not Allocated in Product" in Results — until the data team assigns it a group. Assigning it to Human Judgment auto-assigns the owner (whoever in it reports to the CEO).</p>
+        <p class="subpage-note">Departments on Department Time Split that have no row in Money Control\u2019s allocation table. Their cost shows under Not Allocated in Product until Money Control adds the row.</p>
         <div class="table-card">
           <table>
-            <thead><tr><th>Department</th><th>People</th><th>Row</th><th style="width:260px;">Assign to</th></tr></thead>
+            <thead><tr><th>Department</th><th>People</th><th>Row</th><th>Status</th></tr></thead>
             <tbody id="unallocBody"></tbody>
           </table>
         </div>
@@ -503,7 +502,7 @@ page{display:none;}
       <div class="mega-page" id="megapage-results">
 
       <div id="runLogView">
-        <p class="subpage-note">Six payrolls close each month — Expats, Emiratis, Overseas (Bank Transfers), Overseas (Money Transfer Center), and the two Final Settlement – Overseas payrolls — each on its own date. The moment one closes, its Transactions are sent to ERP. A seventh Transactions feed, Single transfers (Immediate Bonus and “Pay loan now” to-dos), is sent on the last day of the month. The moment the sixth payroll closes, All Employees is calculated. The single Department Cost Table is sent the day after the cutoff day (default the 11th) of the following month, or when the sixth closes if later.</p>
+        <p class="subpage-note">Six payrolls close each month — Expats, Emiratis, Overseas (Bank Transfers), Overseas (Money Transfer Center), and the two Final Settlement – Overseas payrolls — each on its own date. A payroll’s Transactions are sent to ERP the moment it closes, unless it closed before the last day of the month: then they are sent on the last day (Emiratis, which closes around the 25th). A seventh Transactions feed, Single transfers (Immediate Bonus and “Pay loan now” to-dos), is sent on the last day of the month. The moment the sixth payroll closes, All Employees is calculated. The single Department Cost Table is sent the day after the cutoff day (default the 11th) of the following month, or when the sixth closes if later. Money Control\u2019s table of splits is final on the day before the last day of the month, so the last-day sends always use final splits.</p>
                 <div class="table-card">
           <table>
             <thead>
@@ -609,12 +608,12 @@ page{display:none;}
       <div class="cfg-section">
         <div class="cfg-section-head">
           <div class="cfg-section-title">Product Buckets</div>
-          <div class="cfg-section-sub">The 16 buckets every department's split and every Results calculation is built on. Renaming here relabels them everywhere — it does not change any stored percentages. Adding a product or bucket makes it available on every department's split immediately, starting at 0%.</div>
+          <div class="cfg-section-sub">The 16 buckets, as named in ERP (the expense names). Read-only in OSP. everywhere — it does not change any stored percentages. Adding a product or bucket makes it available on every department's split immediately, starting at 0%.</div>
         </div>
         <div class="cfg-body">
           <div class="table-card">
             <table>
-              <thead><tr><th>Product</th><th>Stage</th><th>Bucket Label</th><th style="width:70px;">Split By</th><th style="width:70px;"></th></tr></thead>
+              <thead><tr><th>Product</th><th>Stage</th><th>Bucket Label</th><th style="width:70px;">Split By</th></tr></thead>
               <tbody id="bucketRows"></tbody>
             </table>
           </div>
@@ -901,26 +900,16 @@ function exportAllocationWorkbook(){
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Department rows');
   XLSX.writeFile(wb, 'Cost_Allocation_Export.xlsx'); showToast('Exported \u2014 Variables, Ratios, and all 70 department rows');
 }
-const HJ_DEADLINE_DAY = 30;
+
 let CUTOFF_DAY = 10;
 function applyCutoffChange(v){ const n=Math.min(28,Math.max(1,parseInt(v)||10)); CUTOFF_DAY=n; document.getElementById('cutoffDayInput').value=n; showToast('Immediate payment cutoff set to day '+n+' \u2014 the Department Cost Table will be sent on day '+(n+1)); }
 const UNALLOCATED_DEPTS = [ {name:'Fleet Operations', headcount:4} ];
 function renderUnallocated(){
   const b=document.getElementById('unallocBadge'); if(b) b.textContent=UNALLOCATED_DEPTS.length;
-  document.getElementById('unallocBody').innerHTML = UNALLOCATED_DEPTS.length ? UNALLOCATED_DEPTS.map((d,i)=>
-    '<tr class="data-row"><td>'+d.name+'</td><td>'+d.headcount+'</td><td style="color:var(--ink-soft);">0 in all 16 buckets</td>'
-    + '<td><select class="cfg-select" id="unallocSel'+i+'" style="width:150px;"><option>Human Judgment</option><option>Fixed</option><option>Formula</option></select> '
-    + '<button class="btn btn-outline" style="padding:6px 12px;" onclick="assignUnallocated('+i+')">Assign</button></td></tr>').join('')
-    : '<tr><td colspan="4" class="txn-empty">Every department has an allocation.</td></tr>';
+  document.getElementById('unallocBody').innerHTML = UNALLOCATED_DEPTS.length ? UNALLOCATED_DEPTS.map(d=>
+    '<tr class="data-row"><td>'+d.name+'</td><td>'+d.headcount+'</td><td style="color:var(--ink-soft);">0 in all 16 buckets</td><td style="color:var(--ink-soft);">No row in Money Control\u2019s allocation table yet \u2014 cost shows under Not Allocated in Product</td></tr>').join('')
+    : '<tr><td colspan="4" class="txn-empty">Every department has a row.</td></tr>';
 }
-function assignUnallocated(i){
-  const d=UNALLOCATED_DEPTS[i]; const g=document.getElementById('unallocSel'+i).value; const zero=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-  if(g==='Human Judgment'){ HJ_DEPTS.push({id:'hj_'+d.name.replace(/\W+/g,'').toLowerCase(), name:d.name, pil:'(auto: whoever in '+d.name+' reports to the CEO)', proposed:[...zero], savedProposed:[...zero]}); renderHj(); }
-  else if(g==='Fixed'){ FIXED_DEPTS.push({name:d.name, kind:'single', proposed:[...zero]}); renderFixed(); }
-  else { FORMULA_DEPTS.push({name:d.name, uses:'\u2014 not yet defined', desc:'Assigned to Formula; steps still to be written by the data team.', pending:false, proposed:[...zero]}); renderFormula(); }
-  UNALLOCATED_DEPTS.splice(i,1); renderUnallocated(); showToast(d.name+' assigned to '+g+' \u2014 row stays 0 until set');
-}
-function hjDeadlineLabel(){ const d=HJ_DEADLINE_DAY; const sfx=(d%10==1&&d!=11)?'st':(d%10==2&&d!=12)?'nd':(d%10==3&&d!=13)?'rd':'th'; return 'the '+d+sfx+' of the month'; }
 
 const ERP_VARIABLES = [
   {id:"V1", name:"MV active clients", value:19096, what:"Active MV contracts. Not Travel Assist, not MaidMatch.", lastUpdated:'25 Aug 2026'},
@@ -1094,26 +1083,16 @@ function renderHjGroups(idPrefix, arr, confirmed){
   }).join('');
 }
 function renderHj(){
-  const discardHistory = HJ_DEPTS.filter(r => r.lastAutoDiscard);
-  const bannerEl = document.getElementById('hjNotifyBanner');
-  if(bannerEl){
-    bannerEl.innerHTML = discardHistory.map(r =>
-      '<div class="run-notify-banner bad">\u26a0 Notification sent to ' + r.pil + ' \u2014 an edit to ' + r.name + ' wasn\u2019t confirmed by the deadline, so it was discarded automatically and the last confirmed allocation was kept.</div>'
-    ).join('');
-  }
+  const bannerEl = document.getElementById('hjNotifyBanner'); if(bannerEl) bannerEl.innerHTML='';
   document.getElementById('hjBody').innerHTML = HJ_DEPTS.map(r=>{
     const total = sumArr(r.proposed);
-    const ok = Math.abs(total-100)<=0.1;
-    const hasChange = JSON.stringify(r.proposed) !== JSON.stringify(r.savedProposed);
     return '<div class="hj-card">'
       + '<div class="hj-card-head">'
-        + '<div><div class="hj-name">'+r.name+'</div><div class="hj-pil">'+r.pil+' <span style="color:var(--ink-soft);font-weight:400;">\u00b7 owner, auto-assigned: '+(r.name==='CEO'?'the CEO':'reports to the CEO')+'</span></div></div>'
+        + '<div><div class="hj-name">'+r.name+'</div><div class="hj-pil">Responsible: '+r.pil+' <span style="color:var(--ink-soft);font-weight:400;">\u00b7 set and confirmed monthly in the self-service portal (Department Allocation)</span></div></div>'
         + '<div class="hj-spacer"></div>'
-        + '<span class="hj-total-pill '+(ok?'ok':'bad')+'" id="hjTotal-'+r.id+'">Total '+fmtPct(total)+'%</span>'
-        + '<span id="hjActions-'+r.id+'">'+hjActionsHtml(r, ok, hasChange)+'</span>'
+        + '<span class="hj-total-pill ok">Total '+fmtPct(total)+'%</span>'
       + '</div>'
-      + (hasChange ? '<div class="hj-deadline-note">Confirm by '+hjDeadlineLabel()+', or this edit is discarded automatically and the last confirmed allocation is kept.</div>' : '')
-      + '<div class="hj-groups">'+renderHjGroups(r.id, r.proposed, false)+'</div>'
+      + '<div class="hj-groups">'+renderHjGroups(r.id, r.proposed, true)+'</div>'
       + '</div>';
   }).join('');
 }
@@ -1168,7 +1147,7 @@ function renderFixed(){
       + '</tr>';
     if(fixedOpenIndex === i){
       rows += '<tr class="ff-detail-row"><td colspan="4">'
-        + '<div style="font-size:12px;color:var(--ink-soft);padding:0 2px 10px;">Fixed and Formula rows are reference only \u2014 they can\u2019t be edited here. A Fixed row is changed by the data team; a Formula row only changes when the Variables behind it change.</div>'
+        + '<div style="font-size:12px;color:var(--ink-soft);padding:0 2px 10px;">Read from Money Control\u2019s allocation table in ERP. Changes are made there, not in OSP.</div>'
         + '<div class="hj-groups" style="padding:0 0 14px;">'+renderHjGroups('fixed'+i, d.proposed, true)+'</div>'
         + '<div class="ff-detail-actions">'
           + '<span style="flex:1;font-size:13px;font-weight:700;">Total: '+fmtPct(total)+'%</span>'
@@ -2221,7 +2200,7 @@ function renderFormula(){
           + '<div class="dept-info-row"><span class="dept-info-label">Notes</span><span class="dept-info-value">'+d.desc+'</span></div>'
         + '</div>'
         + (d.exampleNote ? '<div style="font-size:12.5px;padding:10px 12px;margin:0 0 12px;border-radius:8px;background:'+noteBg+';color:'+noteColor+';">\u26a0 '+d.exampleNote+'</div>' : '')
-        + '<div style="font-size:12px;color:var(--ink-soft);padding:0 2px 10px;">This row is worked out, never typed by hand. To change it, change what feeds it on Configuration, then Refresh.</div>'
+        + '<div style="font-size:12px;color:var(--ink-soft);padding:0 2px 10px;">Read from Money Control\u2019s allocation table in ERP. Changes are made there, not in OSP.</div>'
         + (d.exampleStatus==='none'
             ? '<div class="txn-empty" style="margin:0 0 14px;">No row to show \u2014 see the note above.</div>'
             : '<div class="hj-groups" style="padding:0 0 14px;">'+renderHjGroups('formulaview'+i, d.proposed, true)+'</div>')
@@ -2313,7 +2292,7 @@ const CAT_LABELS = {
   derive('FS - Bank Transfer','Overseas - Bank Transfer',6); derive('FS - International Transfer','Overseas - International Transfer',4); derive('Single','All',38);
   delete TRANSACTIONS['Expat'].single; delete TRANSACTIONS['Emirati'].single; delete TRANSACTIONS['Overseas - Bank Transfer'].single; delete TRANSACTIONS['Overseas - International Transfer'].single;
 })();
-const FEED_SENT = {'Expat':'01 Nov 2026, 06:02','Emirati':'26 Oct 2026, 06:05','Overseas - Bank Transfer':'01 Nov 2026, 06:09','Overseas - International Transfer':'01 Nov 2026, 06:12','FS - Bank Transfer':'02 Nov 2026, 06:03','FS - International Transfer':'02 Nov 2026, 06:07','Single':'31 Oct 2026, 23:59'};
+const FEED_SENT = {'Expat':'01 Nov 2026, 06:02','Emirati':'31 Oct 2026, 23:59','Overseas - Bank Transfer':'01 Nov 2026, 06:09','Overseas - International Transfer':'01 Nov 2026, 06:12','FS - Bank Transfer':'02 Nov 2026, 06:03','FS - International Transfer':'02 Nov 2026, 06:07','Single':'31 Oct 2026, 23:59'};
 
 function fmtAED(n){
   return Math.round(n).toLocaleString('en-US') + ' AED';
@@ -2389,9 +2368,9 @@ const DEPT_COST_TABLE = [
 ];
 
 const RUN_LOG = [
-  {id:'run3', month:'October 2026',   types:{expat:'01 Nov 2026, 06:02', emirati:'26 Oct 2026, 06:05', obank:'01 Nov 2026, 06:09', omtc:'01 Nov 2026, 06:12', fsbank:'02 Nov 2026, 06:03', fsmtc:'02 Nov 2026, 06:07', single:'31 Oct 2026, 23:59', all:'02 Nov 2026, 06:08'}, sentAt:'11 Nov 2026, 06:00'},
-  {id:'run2', month:'September 2026', types:{expat:'01 Oct 2026, 06:01', emirati:'26 Sep 2026, 06:04', obank:'01 Oct 2026, 06:07', omtc:'01 Oct 2026, 06:10', fsbank:'02 Oct 2026, 06:02', fsmtc:'02 Oct 2026, 06:05', single:'30 Sep 2026, 23:59', all:'02 Oct 2026, 06:06'}, sentAt:'11 Oct 2026, 06:00'},
-  {id:'run1', month:'August 2026',    types:{expat:'01 Sep 2026, 06:03', emirati:'26 Aug 2026, 06:06', obank:'01 Sep 2026, 06:10', omtc:'01 Sep 2026, 06:14', fsbank:'02 Sep 2026, 06:04', fsmtc:'02 Sep 2026, 06:09', single:'31 Aug 2026, 23:59', all:'02 Sep 2026, 06:10'}, sentAt:'11 Sep 2026, 06:00'},
+  {id:'run3', month:'October 2026',   types:{expat:'01 Nov 2026, 06:02', emirati:'25 Oct 2026, 06:05 (sent 31 Oct)', obank:'01 Nov 2026, 06:09', omtc:'01 Nov 2026, 06:12', fsbank:'02 Nov 2026, 06:03', fsmtc:'02 Nov 2026, 06:07', single:'31 Oct 2026, 23:59', all:'02 Nov 2026, 06:08'}, sentAt:'11 Nov 2026, 06:00'},
+  {id:'run2', month:'September 2026', types:{expat:'01 Oct 2026, 06:01', emirati:'25 Sep 2026, 06:04 (sent 30 Sep)', obank:'01 Oct 2026, 06:07', omtc:'01 Oct 2026, 06:10', fsbank:'02 Oct 2026, 06:02', fsmtc:'02 Oct 2026, 06:05', single:'30 Sep 2026, 23:59', all:'02 Oct 2026, 06:06'}, sentAt:'11 Oct 2026, 06:00'},
+  {id:'run1', month:'August 2026',    types:{expat:'01 Sep 2026, 06:03', emirati:'25 Aug 2026, 06:06 (sent 31 Aug)', obank:'01 Sep 2026, 06:10', omtc:'01 Sep 2026, 06:14', fsbank:'02 Sep 2026, 06:04', fsmtc:'02 Sep 2026, 06:09', single:'31 Aug 2026, 23:59', all:'02 Sep 2026, 06:10'}, sentAt:'11 Sep 2026, 06:00'},
 ];
 
 let currentCat = 'All';
@@ -2466,7 +2445,7 @@ function renderTransactionsSection(cat){
   const t = TRANSACTIONS[cat];
   if(!t) return '';
   const lines = buildTxnLines(t.normal);
-  const sentNote = cat==='Single' ? 'sent on the last day of the month' : 'sent the moment this payroll closed';
+  const sentNote = cat==='Single' ? 'sent on the last day of the month' : cat==='Emirati' ? 'closed before the last day of the month, so sent on the last day' : 'sent the moment this payroll closed';
   return '<div class="txn-section">'
     + '<div class="txn-head" id="txnHead" onclick="toggleTxn()">'
       + '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>'
@@ -2609,7 +2588,7 @@ function renderChips(containerId, items, removable, extraClass){
 
 function renderBuckets(){
   document.getElementById('bucketRows').innerHTML = PRODUCT_BUCKETS.map(([product,stage,label,splitBy],i)=>
-    '<tr><td>'+product+'</td><td>'+stage+'</td><td><input type="text" value="'+label+'" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;font-family:inherit;"></td>'
+    '<tr><td>'+product+'</td><td>'+stage+'</td><td>'+label+'</td>'
     + '<td>'+splitBy+'</td>'
     + '</tr>'
   ).join('');
