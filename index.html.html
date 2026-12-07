@@ -369,9 +369,7 @@ page{display:none;}
 
         <div class="salloc-subtabs">
       <div class="salloc-subtab active" id="megatab-timesplit" onclick="showMegaPage('timesplit')">Department Time Split</div>
-      <div class="salloc-subtab" id="megatab-buckets" onclick="showMegaPage('buckets')">Departments Allocation in Buckets</div>
-      <div class="salloc-subtab" id="megatab-results" onclick="showMegaPage('results')">Results</div>
-      <div class="salloc-subtab" id="megatab-config" onclick="showMegaPage('config')">Configuration</div>
+      <div class="salloc-subtab" id="megatab-config" onclick="showMegaPage('config')">Parameters</div>
     </div>
 
     <div class="content">
@@ -434,153 +432,11 @@ page{display:none;}
     
       </div>
 
-      <div class="mega-page" id="megapage-buckets">
-
-      <div class="inner-tabs">
-        <div class="inner-tab active" id="innertab-hj" onclick="showInner('hj')">Human Judgment <span class="badge">7</span></div>
-        <div class="inner-tab" id="innertab-fixed" onclick="showInner('fixed')">Fixed <span class="badge">35</span></div>
-        <div class="inner-tab" id="innertab-formula" onclick="showInner('formula')">Formula <span class="badge">33</span></div>
-        <div class="inner-tab" id="innertab-unalloc" onclick="showInner('unalloc')">Unallocated <span class="badge" id="unallocBadge">1</span></div>
-      </div>
-
-      <div class="inner-page active" id="innerpage-hj">
-        <div id="hjNotifyBanner"></div>
-        <div class="hj-list" id="hjBody"></div>
-      </div>
-
-      <div class="inner-page" id="innerpage-fixed">
-        <p class="subpage-note">29 departments, typed once. No inputs, no refresh, no approval — the data team can still correct one by hand if it's genuinely wrong, but nothing here recomputes on its own.</p>
-        <div class="table-card">
-          <table>
-            <thead>
-              <tr>
-                <th>Department</th>
-                <th style="width:220px;">Why</th>
-                <th style="width:100px;">Total</th>
-                <th style="width:90px;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="fixedBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="inner-page" id="innerpage-formula">
-        <p class="subpage-note">32 departments are worked out from Variables and Ratios — never typed by hand. Refreshed automatically, the same way payroll closes automatically — nobody clicks anything.</p>
-        <div id="formulaPendingNote"></div>
-        <div class="ff-toolbar">
-          <span class="ff-toolbar-note" id="formulaCount">Showing 1–33 of 33</span>
-        </div>
-        <div class="table-card">
-          <table>
-            <thead>
-              <tr>
-                <th>Department</th>
-                <th style="width:230px;">Lands on</th>
-                <th style="width:180px;">Built From</th>
-                <th style="width:100px;">Total</th>
-                <th style="width:90px;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="formulaBody"></tbody>
-          </table>
-        </div>
-      </div>
-    
-            <div class="inner-page" id="innerpage-unalloc">
-        <p class="subpage-note">Departments on Department Time Split that have no row in Money Control\u2019s allocation table. Their cost shows under Not Allocated in Product until Money Control adds the row.</p>
-        <div class="table-card">
-          <table>
-            <thead><tr><th>Department</th><th>People</th><th>Row</th><th>Status</th></tr></thead>
-            <tbody id="unallocBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-</div>
-
-      <div class="mega-page" id="megapage-results">
-
-      <div id="runLogView">
-        <p class="subpage-note">Six payrolls close each month — Expats, Emiratis, Overseas (Bank Transfers), Overseas (Money Transfer Center), and the two Final Settlement – Overseas payrolls — each on its own date. A payroll’s Transactions are sent to ERP the moment it closes, unless it closed before the last day of the month: then they are sent on the last day (Emiratis, which closes around the 25th). A seventh Transactions feed, Single transfers (Immediate Bonus and “Pay loan now” to-dos), is sent on the last day of the month. The moment the sixth payroll closes, All Employees is calculated. The single Department Cost Table is sent the day after the cutoff day (default the 11th) of the following month, or when the sixth closes if later. Money Control\u2019s table of splits is final on the day before the last day of the month, so the last-day sends always use final splits.</p>
-                <div class="table-card">
-          <table>
-            <thead>
-              <tr>
-                <th>Month</th>
-                <th>Expats</th>
-                <th>Emiratis</th>
-                <th>Overseas (Bank Transfers)</th>
-                <th>Overseas (Money Transfer Center)</th>
-                <th>Final Settlement – Overseas (Bank Transfers)</th>
-                <th>Final Settlement – Overseas (Money Transfer Center)</th>
-                <th>Single transfers</th>
-                <th>All Employees</th>
-                <th>Cost Table sent</th>
-                <th style="width:70px;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="runLogBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="resultsArea" style="display:none;">
-        <div style="margin-bottom:16px;">
-          <span class="edit-again-link" onclick="backToRunLog()">← Back to Run Log</span>
-          <span class="run-status" id="runStatus" style="margin-left:16px;"></span>
-        </div>
-        <div class="cat-tabs">
-          <div class="cat-tab" data-cat="Expat" onclick="showCat('Expat')">Expats</div>
-          <div class="cat-tab" data-cat="Emirati" onclick="showCat('Emirati')">Emiratis</div>
-          <div class="cat-tab" data-cat="Overseas - Bank Transfer" onclick="showCat('Overseas - Bank Transfer')">Overseas (Bank Transfers)</div>
-          <div class="cat-tab" data-cat="Overseas - International Transfer" onclick="showCat('Overseas - International Transfer')">Overseas (Money Transfer Center)</div>
-          <div class="cat-tab" data-cat="FS - Bank Transfer" onclick="showCat('FS - Bank Transfer')">Final Settlement – Overseas (BT)</div>
-          <div class="cat-tab" data-cat="FS - International Transfer" onclick="showCat('FS - International Transfer')">Final Settlement – Overseas (MTC)</div>
-          <div class="cat-tab" data-cat="Single" onclick="showCat('Single')">Single transfers</div>
-          <div class="cat-tab active" data-cat="All" onclick="showCat('All')">All Employees</div>
-        </div>
-        <div id="catBody"></div>
-      </div>
-    
-      </div>
-
       <div class="mega-page" id="megapage-config">
 
-      <p class="subpage-note">Everything here controls behavior used across Department Time Split, Departments Allocation in Buckets, and Results — settings that weren't exposed as an editable option anywhere else.</p>
+      <p class="subpage-note">One parameter lives in OSP: how long a terminated employee stays visible on Department Time Split. The allocation itself has no screen here: OSP creates the transactions and sends the Department Cost Table to Money Control through the API, and they are shown there.</p>
 
-      <div class="cfg-section">
-        <div class="cfg-section-head">
-          <div class="cfg-section-title">Department Classification</div>
-          <div class="cfg-section-sub">Which of the 75 departments are set by hand, computed automatically, or excluded from product allocation entirely. Reference only — classification is changed by the data team, not from this screen.</div>
-        </div>
-        <div class="cfg-body">
-          <div class="cfg-row">
-            <div><div class="cfg-row-label">Human Judgment (9)</div><div class="cfg-row-desc">Edited by hand on the Human Judgment tab — never touched by recalculation.</div></div>
-            <div class="cfg-row-control"><div class="cfg-chip-list" id="hjChips"></div></div>
-          </div>
-          <div class="cfg-row">
-            <div><div class="cfg-row-label">Excluded from product allocation (5)</div><div class="cfg-row-desc">Own P&L departments — cost still appears in the Results reconciliation, just never lands in a product bucket.</div></div>
-            <div class="cfg-row-control"><div class="cfg-chip-list" id="exclChips"></div></div>
-          </div>
-          
-        </div>
-      </div>
-
-      <div class="cfg-section">
-        <div class="cfg-section-head">
-          <div class="cfg-section-title">Results</div>
-          <div class="cfg-section-sub">Immediate payments (Immediate Bonus notes and loans paid with “Pay loan now”) and the month they count in for the Department Cost Table.</div>
-        </div>
-        <div class="cfg-body">
-          <div class="cfg-row">
-            <div><div class="cfg-row-label">Immediate payment cutoff day</div><div class="cfg-row-desc">An immediate payment marked Done on or before this day of the month counts in the previous month’s Department Cost Table; after it, in that month’s. The table is sent the day after this day. Transactions are not affected.</div></div>
-            <div class="cfg-row-control"><input type="number" class="cfg-select" id="cutoffDayInput" value="10" min="1" max="28" style="width:80px;text-align:center;" onchange="applyCutoffChange(this.value)"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cfg-section">
+<div class="cfg-section">
         <div class="cfg-section-head">
           <div class="cfg-section-title">Department Time Split — Termination Window</div>
         </div>
@@ -589,46 +445,8 @@ page{display:none;}
             <div><div class="cfg-row-label">Show terminated employees for</div><div class="cfg-row-desc">Only applies to terminated people who were on 2+ departments.</div></div>
             <div class="cfg-row-control"><input class="cfg-input" type="text" value="45 days"></div>
           </div>
-        </div>
-      </div>
 
-      <div class="cfg-section">
-        <div class="cfg-section-head">
-          <div class="cfg-section-title">Allocation Model Export</div>
-          <div class="cfg-section-sub">One Excel workbook with the whole model as it stands right now: every Variable with its value, every Ratio with its formula, and all 70 departments' 16-bucket rows.</div>
-        </div>
-        <div class="cfg-body">
-          <div class="cfg-row">
-            <div><div class="cfg-row-label">Download the allocation model</div><div class="cfg-row-desc">Three sheets: Variables · Ratios · Department rows. Read-only snapshot — nothing in the file changes anything in the system.</div></div>
-            <div class="cfg-row-control"><button class="btn btn-solid" onclick="exportAllocationWorkbook()">Download Allocation Model (.xlsx)</button></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="cfg-section">
-        <div class="cfg-section-head">
-          <div class="cfg-section-title">Product Buckets</div>
-          <div class="cfg-section-sub">The 16 buckets, as named in ERP (the expense names). Read-only in OSP. everywhere — it does not change any stored percentages. Adding a product or bucket makes it available on every department's split immediately, starting at 0%.</div>
-        </div>
-        <div class="cfg-body">
-          <div class="table-card">
-            <table>
-              <thead><tr><th>Product</th><th>Stage</th><th>Bucket Label</th><th style="width:70px;">Split By</th></tr></thead>
-              <tbody id="bucketRows"></tbody>
-            </table>
-          </div>
-          <div style="margin-top:14px;display:flex;gap:10px;">
-            
-          </div>
-        </div>
-      </div>
-
-      <div class="cfg-save-bar">
-        <button class="btn btn-outline">Discard Changes</button>
-        <button class="btn btn-solid" onclick="saveConfig()">Save Configuration</button>
-      </div>
-    
-      </div>
     </div>
   </div>
 </div>
@@ -1031,7 +849,7 @@ const FORMULA_DEPTS = [
   {name:"DDC", uses:"R13 + R2 + R9", desc:"MV vs CC by R13 (measured from sales), CC half by R2, MV half gives Travel Assist a slice via R9. All onboarding, no Part Time.", pending:false, proposed:[49.69, 0.0, 37.06, 0.0, 0.0, 0.0, 12.28, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.97, 0.0]},
   {name:"Visa", uses:"R14 + R9 + R8", desc:"Split by visa case mix (initial/renewal \u00d7 own/sourced maid). Initial \u2192 onboarding, renewal \u2192 ongoing. Own maid \u2192 MV/TA columns, sourced maid \u2192 maid columns only.", pending:false, proposed:[22.43, 12.8, 0.0, 0.0, 47.83, 2.5, 0.0, 0.0, 11.86, 0.62, 0.0, 0.0, 1.22, 0.06, 0.43, 0.25]},
   {name:"Taxi Logistics", uses:"R11", desc:"Transport is a maid cost. MV lands on MV_ONG since the maid is the client there.", pending:false, proposed:[0.0, 11.31, 0.0, 0.0, 0.0, 60.96, 0.0, 0.0, 0.0, 27.73, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
-  {name:"Chatbot & LLM Development", uses:"Jira chatbot requests per product (placeholder)", desc:"Placeholder: will be allocated by chatbot requests handled per product, counted in Jira. The Jira fields are being added with the Jira development team. Until then this row keeps today\u2019s numbers. Responsible: MHD Amin Mazen Aljebbeh.", exampleStatus:"placeholder", exampleNote:"Placeholder row \u2014 the Jira-based formula is not live yet. Responsible for the Jira mapping and for confirming these numbers: MHD Amin Mazen Aljebbeh.", pending:false, proposed:[15.2, 22.8, 13.12, 19.68, 8.01, 8.01, 2.88, 4.32, 1.99, 1.99, 0, 0, 0, 0, 0.8, 1.2]},
+  {name:"Chatbot & LLM Development", uses:"V33 + V34 + V35 → R15–R17 (own steps)", desc:"Tickets Done this month in Jira project CHT, per bot (Chatbot Names List). Each bot lands on its product and side; mixed bots and shared bots follow their ChatCC chats this month. No typed number.", exampleStatus:"placeholder", exampleNote:"Engine not live yet — this row keeps today’s numbers until the Jira/ChatCC pull is built.", pending:false, proposed:[15.2, 22.8, 13.12, 19.68, 8.01, 8.01, 2.88, 4.32, 1.99, 1.99, 0, 0, 0, 0, 0.8, 1.2]},
   {name:"Broadcasting", uses:"V23 + R1 + R3 + R12 + R9", desc:"Split by audience team, each lands by its matching ratio, MV gives Travel Assist a slice via R9.", exampleStatus:"current", exampleNote:"Worked example, not a saved row. Computed from the 25 Aug data so a builder can test their implementation against something \u2014 the refresh overwrites it. Built from R1, R3, R12, R9, none of which depend on V20, so this row stays current regardless of V20\u2019s value.", pending:false, proposed:[2.78, 14.84, 12.03, 6.59, 6.30, 36.79, 2.64, 1.45, 0.33, 9.14, 0.19, 2.91, 0.02, 2.52, 0.23, 1.24]},
   {name:"Ziwo", uses:"V22 + R7 + R9", desc:"Split by who was on the phone and which team was calling, weighted by talk time. Team is inferred from the agent's usual pattern when blank (76% of calls carry no team).", exampleStatus:"current", exampleNote:"Worked example, not a saved row. Real computed row, verified to total exactly 100.00, weighted by talk time over the last 12 months. Coverage: 32,955 customer talk-hours in the window, 32,126 placed by direct evidence (97.5%); the remaining 829 hours (unidentified outbound calls) are spread across the placed buckets in proportion, the same rule every list variable follows. A further 186 hours of internal/eavesdrop calls are excluded as not customer work. Closed.", pending:false, proposed:[12.48, 12.70, 9.31, 34.70, 1.54, 10.64, 3.08, 7.06, 0.65, 6.94, 0, 0.36, 0, 0, 0.24, 0.30]},
   {name:"ChatCC", uses:"V21 + R2 + R1 + R12 + R7 + R9", desc:"Split by who was on the other end and which department handled it, with the product read off the person's own record.", exampleStatus:"current", exampleNote:"Worked example, not a saved row. Real computed row, totals exactly 100.00, from the last 12 months of CHATCC_SILVER.CC_CONVERSATIONS. Coverage: 6,695,042 conversations in the window, 6,689,604 placed by direct evidence (99.92%); 5,422,506 carried a department, 1,215,000 more placed through their skill or counterparty. The remaining 5,438 (0.08%) are spread across the placed buckets in proportion. Closed.", pending:false, proposed:[3.10, 26.04, 6.35, 7.60, 21.44, 12.22, 2.10, 2.04, 9.06, 6.21, 0.72, 1.39, 0, 1.15, 0.06, 0.52]},
@@ -2182,7 +2000,7 @@ function renderFormula(){
     if(d.exampleStatus === 'current') statusTag = ' <span class="source-tag" style="margin-left:6px;background:#e7f0ff;color:#1d4ed8;">worked example</span>';
     else if(d.exampleStatus === 'stale') statusTag = ' <span class="source-tag" style="margin-left:6px;background:#fef3c7;color:#92400d;">worked example \u2014 stale</span>';
     else if(d.exampleStatus === 'none') statusTag = ' <span class="source-tag" style="margin-left:6px;background:#fdeaea;color:var(--red);">no example</span>';
-    else if(d.exampleStatus === 'placeholder') statusTag = ' <span class="source-tag" style="margin-left:6px;background:#fef3c7;color:#92400d;">placeholder \u00b7 responsible: MHD Amin Mazen Aljebbeh</span>';
+    else if(d.exampleStatus === 'placeholder') statusTag = ' <span class="source-tag" style="margin-left:6px;background:#fef3c7;color:#92400d;">engine not live yet</span>';
     let rows = '<tr class="data-row">'
       + '<td>'+d.name+statusTag+'</td>'
       + '<td style="color:var(--ink-soft);font-size:12.5px;">'+landsOn(d.proposed)+'</td>'
@@ -2254,10 +2072,7 @@ function showToast(msg){
   toastTimer = setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(20px)'; }, 3000);
 }
 
-renderHj();
-renderFixed();
-renderUnallocated();
-runAutomaticRefresh();
+
 
 
 /* ===================== Results ===================== */
@@ -2376,9 +2191,9 @@ const RUN_LOG = [
 let currentCat = 'All';
 
 function renderRunLog(){
-  document.getElementById('runLogBody').innerHTML = RUN_LOG.map(r=>{
+  (document.getElementById('runLogBody')||{}).innerHTML = RUN_LOG.map(r=>{
     const t=r.types; const cell=v=>'<td style="font-size:12.5px;">'+v+'</td>';
-    return '<tr class="data-row"><td>'+r.month+'</td>'+cell(t.expat)+cell(t.emirati)+cell(t.obank)+cell(t.omtc)+cell(t.fsbank)+cell(t.fsmtc)+cell(t.single)+cell(t.all)+cell(r.sentAt)
+    return '<tr class="data-row"><td>'+r.month+'</td>'+cell(t.expat)+cell(t.emirati)+cell(t.obank)+cell(t.omtc)+cell(t.fsbank)+cell(t.fsmtc)+cell(r.sentAt)
       + '<td><button class="link-btn" onclick="openRunDetail(\''+r.id+'\')">View</button></td></tr>';
   }).join('');
 }
@@ -2388,7 +2203,7 @@ function openRunDetail(runId){
   currentRun = run;
   document.getElementById('runLogView').style.display = 'none';
   document.getElementById('resultsArea').style.display = 'block';
-  document.getElementById('runStatus').textContent = run.month + ' \u2014 All Employees completed ' + run.types.all + ' \u00b7 Department Cost Table sent to ERP ' + run.sentAt;
+  document.getElementById('runStatus').textContent = run.month + ' \u2014 Department Cost Table sent to Money Control ' + run.sentAt;
   renderCat(currentCat);
 }
 function backToRunLog(){
@@ -2441,7 +2256,7 @@ function renderTxnRows(lines, emptyLabel){
 }
 
 function renderTransactionsSection(cat){
-  if(cat === 'All') return '<div style="font-size:12.5px;color:var(--ink-soft);margin:0 0 16px;">All Employees is never sent as Transactions \u2014 it is the basis of the Department Cost Table below. Each payroll\u2019s Transactions are on its own tab.</div>';
+  if(cat === 'All') return '<div style="font-size:12.5px;color:var(--ink-soft);margin:0 0 16px;">All employees of the month. The transactions per payroll and per single transfer are created in Money Control and shown there; this screen holds only the Department Cost Table and its reconciliation.</div>';
   const t = TRANSACTIONS[cat];
   if(!t) return '';
   const lines = buildTxnLines(t.normal);
@@ -2481,7 +2296,7 @@ function renderCat(cat){
 
   html += renderTransactionsSection(cat);
   if(cat !== 'All'){
-    html += '<div class="erp-sent-badge">' + checkSvg() + ' Sent to ERP \u2014 ' + currentRun.sentAt + '</div>';
+    html += '<div class="erp-sent-badge">' + checkSvg() + ' Sent to Money Control \u2014 ' + currentRun.sentAt + '</div>';
   }
 
   html += '<div class="kpi-row">'
@@ -2490,29 +2305,6 @@ function renderCat(cat){
     + '<div class="kpi-card"><div class="kpi-label">Allocated to Products</div><div class="kpi-value">'+fmtAED(r.allocated_to_products)+'</div><div class="kpi-sub">'+pct1(r.allocated_to_products/r.total_salary*100)+'% of total salary</div></div>'
     + '<div class="kpi-card"><div class="kpi-label">Not Allocated in Product</div><div class="kpi-value">'+fmtAED(r.total_salary - r.allocated_to_products)+'</div><div class="kpi-sub">'+pct1((r.total_salary - r.allocated_to_products)/r.total_salary*100)+'% of total salary</div></div>'
     + '</div>';
-
-  html += '<div class="result-section-title">Cost per Bucket</div>';
-  html += '<div class="table-card"><table><thead><tr><th>Bucket</th><th class="num-cell" style="width:150px;">Total</th><th class="num-cell" style="width:150px;">Tech</th><th class="num-cell" style="width:150px;">Operational</th><th class="num-cell" style="width:110px;">% of Allocated</th></tr></thead><tbody>';
-  BUCKET_LABELS.forEach((label,i)=>{
-    const pct = r.allocated_to_products>0 ? (r.bucket_total[i]/r.allocated_to_products*100) : 0;
-    html += '<tr><td>'+label+'</td><td class="num-cell">'+fmtAED(r.bucket_total[i])+'</td><td class="num-cell">'+fmtAED(r.bucket_tech[i])+'</td><td class="num-cell">'+fmtAED(r.bucket_op[i])+'</td><td class="num-cell">'+pct1(pct)+'%</td></tr>';
-  });
-  html += '<tr style="background:#fafbff;font-weight:700;"><td>TOTAL ALLOCATED TO PRODUCTS</td><td class="num-cell">'+fmtAED(r.allocated_to_products)+'</td><td class="num-cell">'+fmtAED(r.bucket_tech.reduce((a,b)=>a+b,0))+'</td><td class="num-cell">'+fmtAED(r.bucket_op.reduce((a,b)=>a+b,0))+'</td><td></td></tr>';
-  html += '</tbody></table></div>';
-
-  html += '<div class="result-section-title">By Product</div>';
-  html += '<div class="table-card"><table><thead><tr><th>Product</th><th class="num-cell" style="width:150px;">Total</th><th class="num-cell" style="width:150px;">Tech</th><th class="num-cell" style="width:150px;">Operational</th></tr></thead><tbody>';
-  Object.entries(r.by_product).forEach(([name,v])=>{
-    html += '<tr><td>'+name+'</td><td class="num-cell">'+fmtAED(v.total)+'</td><td class="num-cell">'+fmtAED(v.tech)+'</td><td class="num-cell">'+fmtAED(v.op)+'</td></tr>';
-  });
-  html += '</tbody></table></div>';
-
-  html += '<div class="result-section-title">By Stage</div>';
-  html += '<div class="table-card"><table><thead><tr><th>Stage</th><th class="num-cell" style="width:150px;">Total</th><th class="num-cell" style="width:150px;">Tech</th><th class="num-cell" style="width:150px;">Operational</th></tr></thead><tbody>';
-  Object.entries(r.by_stage).forEach(([name,v])=>{
-    html += '<tr><td>'+name+'</td><td class="num-cell">'+fmtAED(v.total)+'</td><td class="num-cell">'+fmtAED(v.tech)+'</td><td class="num-cell">'+fmtAED(v.op)+'</td></tr>';
-  });
-  html += '</tbody></table></div>';
 
   html += '<div class="result-section-title">Reconciliation</div>';
   html += '<div class="table-card"><table class="recon-table"><tbody>';
@@ -2543,7 +2335,7 @@ function renderDeptCostTable(){
   const included = DEPT_COST_TABLE.filter(d => d.headcount >= 3);
   const small = DEPT_COST_TABLE.filter(d => d.headcount < 3);
   const others = small.reduce((a,d)=>({headcount:a.headcount+d.headcount,total:a.total+d.total,basic:a.basic+d.basic,bonus:a.bonus+d.bonus,tech:a.tech+d.tech,op:a.op+d.op}),{headcount:0,total:0,basic:0,bonus:0,tech:0,op:0});
-  let html = '<div class="result-section-title">Department Cost Table \u2014 sent to ERP separately from Transactions, All Employees only</div>';
+  let html = '<div class="result-section-title">Department Cost Table \u2014 sent to Money Control once a month, all employees</div>';
   html += '<div style="font-size:12.5px;color:var(--ink-soft);margin:-8px 0 12px;">One row per department: Total / Bonus / Tech / Operational. Basic salary is not sent. Departments with fewer than 3 people ('+small.length+' this run: '+small.map(d=>d.name).join(', ')+') are combined into one <b>Others</b> row. The People column is shown here for reference only \u2014 it is not sent to ERP.</div>';
   html += '<div style="font-size:12px;color:var(--ink-soft);margin:0 0 12px;">Bonus is Manager Note additions whose reason is "Bonus" plus Immediate Bonus. Everything else, including every loan, is in Total only.</div>';
   html += '<div class="table-card"><table><thead><tr><th>Department</th><th style="width:70px;">People <span style="font-weight:400;color:var(--ink-soft);">(not sent)</span></th><th class="num-cell" style="width:140px;">Total</th><th class="num-cell" style="width:120px;">Bonus</th><th class="num-cell" style="width:130px;">Tech</th><th class="num-cell" style="width:130px;">Operational</th></tr></thead><tbody>';
@@ -2551,7 +2343,7 @@ function renderDeptCostTable(){
   included.forEach(d=>{ html += row(d); });
   if(small.length) html += row({name:'Others <span style="font-size:11.5px;color:var(--ink-soft);">('+small.length+' departments under 3 people)</span>', ...others});
   html += '</tbody></table></div>';
-  html += '<div class="erp-sent-badge">' + checkSvg() + ' Sent to ERP \u2014 ' + currentRun.sentAt + '</div>';
+  html += '<div class="erp-sent-badge">' + checkSvg() + ' Sent to Money Control \u2014 ' + currentRun.sentAt + '</div>';
   return html;
 }
 
@@ -2601,10 +2393,6 @@ function saveConfig(){
 }
 
 
-renderChips('hjChips', HJ_DEPTS.map(d=>d.name), false);
-renderChips('exclChips', EXCLUDED_DEPT_NAMES, false, 'excluded');
-renderBuckets();
-renderRunLog();
 
 </script>
 </body>
